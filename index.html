@@ -225,6 +225,37 @@ html{scroll-behavior:smooth}
 }
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none!important;transform:none}}
 </style>
+<style id="salon-optical-labels">
+/* ===== Оптическое выравнивание букв =====
+   Сохраняем суммарный padding и размер кнопки; компенсируем метрики кириллицы. */
+.button{
+  --label-optical-drop:1.5px;
+  padding-block:calc(13px + var(--label-optical-drop)) calc(11px - var(--label-optical-drop));
+}
+.local-hero .button{--label-optical-drop:.25px}
+.prices-intro .button{--label-optical-drop:1.4px}
+#contacts .button{--label-optical-drop:1.65px}
+.back-to-top .float-button-label{transform:translateY(.65px)}
+@media(max-width:1000px){
+  .button.header-cta{padding-block:16px 13px}
+}
+</style>
+<style id="salon-directional-header">
+/* ===== Шапка: видна при прокрутке вверх ===== */
+:root{--site-header-height:70px}
+.site-header{
+  position:sticky;
+  top:0;
+  z-index:12;
+  transform:translateY(0);
+  transition:transform 300ms cubic-bezier(.22,.68,.25,1);
+}
+.site-header.is-scrolled-away{transform:translateY(calc(-100% - 1px))}
+.header-layout{min-height:calc(var(--site-header-height) - 1px)}
+section[id],#contacts{scroll-margin-top:calc(var(--site-header-height) + 18px)}
+@media(max-width:1000px){:root{--site-header-height:60px}}
+@media(prefers-reduced-motion:reduce){.site-header{transition:none!important}}
+</style>
 </head>
 <body>
 <a class="skip" href="#MainContent">Перейти к содержимому</a>
@@ -630,6 +661,38 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   addEventListener('pageshow',schedule);
   if('ResizeObserver' in window)new ResizeObserver(schedule).observe(hero);
   refresh();
+})();
+</script>
+<script id="salon-directional-header-js">
+(() => {
+  const header=document.getElementById('SiteHeader');
+  if(!header)return;
+  const menu=header.querySelector('.menu-toggle');
+  const currentY=()=>Math.min(Math.max(0,document.documentElement.scrollHeight-innerHeight),Math.max(0,scrollY));
+  let prev=currentY(),direction=0,travel=0,frame=0;
+  const show=()=>header.classList.remove('is-scrolled-away');
+  function locked(){
+    return menu?.getAttribute('aria-expanded')==='true' ||
+      (header.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'));
+  }
+  function check(){
+    frame=0;
+    const y=currentY(), delta=y-prev;
+    prev=y;
+    if (y<=header.offsetHeight || locked()) { direction=0;travel=0;show();return; }
+    if (!delta)return;
+    const dir=Math.sign(delta);
+    if(dir!==direction){direction=dir;travel=0;}
+    travel+=Math.abs(delta);
+    if(direction>0&&travel>=8)header.classList.add('is-scrolled-away');
+    else if(direction<0&&travel>=6)show();
+  }
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(check);};
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',()=>{prev=currentY();direction=0;travel=0;schedule();},{passive:true});
+  addEventListener('pageshow',()=>{prev=currentY();direction=0;travel=0;show();});
+  header.addEventListener('focusin',()=>{if(locked()){direction=0;travel=0;show();}});
+  menu?.addEventListener('click',()=>{if(locked())show();});
 })();
 </script>
 </body>
