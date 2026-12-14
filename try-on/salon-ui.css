@@ -90,7 +90,8 @@ section+section {border-color:var(--line)}
   .catalog-rail .sw-arrow:not(:disabled,.swiper-button-disabled):hover {background:var(--accent);color:#fff}
 }
 
-.style:disabled,.swatch:disabled{cursor:default}
+.swatch:disabled{cursor:default}
+.catalog .style,.catalog .style:disabled{cursor:pointer}
 
 .chips{margin-top:16px}
 
