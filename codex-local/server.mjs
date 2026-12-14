@@ -3,11 +3,11 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {randomInt,timingSafeEqual} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {mono,color} from './references.mjs';
 
 export const SITE='https://worldseater.github.io';
+export const BRIDGE='yana-hair-v2';
 const address='127.0.0.1', port=17840;
 const jpeg=/^\/9j\/[A-Za-z0-9+/]+={0,2}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -31,8 +31,8 @@ async function body(req){
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{throw err('bad','Некорректный запрос.')}
 }
 
-export function companion({pair,produce,origin=SITE,host=address+':'+port}){
-  let busy=false,fails=0,rateStart=0;
+export function companion({produce,origin=SITE,host=address+':'+port}){
+  let busy=false;
   return http.createServer(async(req,res)=>{
     const isOrigin=req.headers.origin===origin;
     const cors=isOrigin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
@@ -40,13 +40,10 @@ export function companion({pair,produce,origin=SITE,host=address+':'+port}){
     try{
       if(req.headers.host!==host||!isOrigin)return send(403,{error:'Доступ только из примерочной.'});
       if(req.method==='OPTIONS'){
-        return res.writeHead(204,{...basic,...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Private-Network':'true','Access-Control-Max-Age':'300'}).end();
+        return res.writeHead(204,{...basic,...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'X-Yana-Client, Content-Type','Access-Control-Allow-Private-Network':'true','Access-Control-Max-Age':'300'}).end();
       }
-      const auth=Buffer.from(req.headers.authorization||''), correct=Buffer.from('Bearer '+pair);
-      if(Date.now()-rateStart>=60000){fails=0;rateStart=Date.now();}
-      if(fails>=10)return send(429,{error:'Слишком много попыток. Подождите минуту.'});
-      if(auth.length!==correct.length||!timingSafeEqual(auth,correct)){fails++;return send(401,{error:'Неверный код подключения.'});}
-      if(req.method==='GET'&&req.url==='/api/status')return send(200,{configured:true,provider:'codex'});
+      if(req.headers['x-yana-client']!==BRIDGE)return send(403,{error:'Откройте актуальную версию примерочной.'});
+      if(req.method==='GET'&&req.url==='/api/status')return send(200,{configured:true,provider:'codex',bridge:BRIDGE});
       if(req.method!=='POST'||req.url!=='/api/try-on')return send(404,{error:'Не найдено.'});
       if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(415,{error:'Нужен запрос примерочной.'});
       if(busy)return send(429,{error:'Codex уже обрабатывает один портрет.'});
@@ -144,12 +141,12 @@ function producer(bin,home){
   };
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(fileURLToPath(import.meta.url))){
-  const pair=String(randomInt(10000000,100000000));
+
   const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex'), bin=await locate();
-  const server=companion({pair,produce:producer(bin,home)});
+  const server=companion({produce:producer(bin,home)});
   server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Порт занят. Закройте предыдущее окно примерочной.':'Не удалось запустить локальный сервер.');process.exitCode=1;});
   server.listen(port,address,()=>{
-    console.log('Код подключения: '+pair);
+    console.log('Локальный Codex запущен. Примерочная подключится автоматически.');
     console.log('https://worldseater.github.io/yanaSite/#hair-tryon');
     console.log('Не закрывайте это окно, пока пользуетесь примерочной.');
   });

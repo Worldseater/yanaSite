@@ -39,8 +39,7 @@ button,input,a{font:inherit}button:focus-visible,a:focus-visible,input:focus-vis
 .catalog{margin-top:11px;padding:2px!important;min-width:0}.catalog .swiper-slide{height:auto}.catalog .style{width:100%;height:100%;display:block}.catalog .style img{aspect-ratio:0.91;object-position:center 25%}.catalog .style strong{min-height:2.55em}.sw-controls{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}.sw-arrow{width:39px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--accent);padding:0 0 2px;display:grid;place-items:center;line-height:1;font-size:26px;cursor:pointer}.sw-arrow:hover:not(:disabled){background:var(--pink)}.sw-arrow:disabled,.sw-arrow.swiper-button-disabled{opacity:.38;cursor:default}.under{justify-content:flex-end}.under:has(#download[hidden]){display:none}.panel{min-width:0}.stage:focus-within{outline-offset:2px}.intro{margin-bottom:24px}.catalog-fallback .swiper-wrapper{overflow:auto;scroll-snap-type:x mandatory}.catalog-fallback .swiper-slide{width:32%;min-width:104px;scroll-snap-align:start}
 :root{--bg:#fff;--paper:#fff;--ink:#141414;--line:#ded8d9}.drop{background:#fff}.stage{background:#f4f3f3}.link-codex{display:flex;flex-wrap:wrap;gap:8px}.link-codex a{display:inline-flex;align-items:center;text-decoration:none}.tag{display:none}#pairing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}#pair-code{border:1px solid var(--line);border-radius:8px;font:inherit;width:110px;padding:8px}.layout{margin-bottom:20px}footer{padding-bottom:18px}body{display:flow-root}</style><link rel="stylesheet" href="salon-ui.css?ui=18"></head>
 <body>
-<main><div class="intro"><h1 class="visually-hidden">Примерочная причёсок</h1><p class="link-codex"><button type="button" class="plain" id="connect">Подключить Codex</button></p><div id="pairing" hidden><label for="pair-code">Код из окна запуска</label><input id="pair-code" type="text" inputmode="numeric" autocomplete="off" maxlength="8"><button class="plain" id="pair-submit" type="button">Подключиться</button></div></div>
-<div class="layout"><div class="panel panel--preview">
+<main><div class="layout"><div class="panel panel--preview">
 <div class="stage" id="stage" aria-busy="false"><img id="before" alt="Исходный портрет"><img id="after" class="after" alt="Портрет после примерки"><span class="badge beforeLabel" id="beforeLabel" hidden>До</span><span class="badge afterLabel" id="afterLabel">После</span><div class="divider" id="divider"></div><input id="range" class="range" type="range" min="0" max="100" value="50" aria-label="Граница сравнения: слева до, справа после"><div class="photo-loader" aria-hidden="true"><div class="photo-loader-pill"><span class="photo-loader-ring"></span><span>Готовим примерку…</span></div></div></div>
 <div class="under"><a id="download" class="plain" download="hair-preview.jpg" hidden>Скачать</a></div></div>
 <div class="panel panel--settings"><section><div class="panelHead"><h2>1. Фото</h2></div>
@@ -64,12 +63,12 @@ function setComparison(on){for(const id of ['after','afterLabel','range','divide
 function update(){const own=!!photo;const canCompare=!own||!!result; $('stage').classList.toggle('is-demo',!own); $('beforeLabel').hidden=!canCompare;
   $('stage').classList.toggle('is-generating',busy);
   $('stage').setAttribute('aria-busy',String(busy));
-  $('connect').disabled=busy;$('before').src=own?photo:assets.before;setComparison(canCompare);
+  $('before').src=own?photo:assets.before;setComparison(canCompare);
   if(canCompare)$('after').src=own?result:assets.bob; else $('after').removeAttribute('src');
   if(own&&result){$('download').href=result;$('download').download='hairstyle-'+selected+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[result.slice(5,result.indexOf(';'))]||'png');}
   $('download').hidden=!(own&&result);$('colorName').textContent=palette.find(x=>x[0]===selectedColor)[1];
   $('go').disabled=busy||loadingPhoto||!own||!connected;$('drop').disabled=busy;$('pastePhoto').disabled=busy;
-  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?'Примерить на моём фото':'Загрузите фото для примерки';
+  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?'Примерить на моём фото':'Запустите Codex'):'Загрузите фото для примерки';
   document.querySelectorAll('.swatch').forEach(b=>{b.disabled=busy||!own;b.setAttribute('aria-pressed',String(own&&b.dataset.color===selectedColor))});
   document.querySelectorAll('.style').forEach(b=>{b.disabled=busy||!own;b.setAttribute('aria-pressed',String(own&&b.dataset.style===selected))});
 }
@@ -121,30 +120,31 @@ async function load(f){if(busy)return;const id=++requestId;
     photoWidth=dim(w);photoHeight=dim(height);
     c.width=Math.min(511,photoWidth);c.height=Math.min(511,photoHeight);
     const g=c.getContext('2d',{alpha:false});g.fillStyle='#eee6dd';g.fillRect(0,0,c.width,c.height);g.drawImage(img,Math.floor((c.width-w)/2),Math.floor((c.height-height)/2),w,height);
-    photo=c.toDataURL('image/jpeg',.9);result=null;$('fileName').textContent=f.name;message(connected?'':'Подключите локальный Codex.',!connected);
+    photo=c.toDataURL('image/jpeg',.9);result=null;$('fileName').textContent=f.name;message();
   }catch{if(id===requestId)message('Не удалось открыть фото. Попробуйте другой файл.',true)}
   finally{URL.revokeObjectURL(url);if(id===requestId){loadingPhoto=false;update()}}
 }
 $('go').onclick=async()=>{if(!photo){update();message();return}
  if(busy||!connected)return;
  busy=true;result=null;update();message('Codex готовит примерку…');
- try{const response=await fetch(api+'/api/try-on',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+code},body:JSON.stringify({style:selected,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color:selectedColor}),signal:AbortSignal.timeout(190000)});const body=await response.json();if(!response.ok)throw Error(body.error||'Сервис временно недоступен.');if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image||''))throw Error('Сервис вернул неожиданный формат.');result=body.image;message();
- }catch(e){message(e.name==='TimeoutError'?'Codex не ответил вовремя.':e.message||'Запрос не удался.',true)}finally{busy=false;update()}
+ try{const response=await fetch(api+'/api/try-on',{method:'POST',headers:{'Content-Type':'application/json','X-Yana-Client':bridge},body:JSON.stringify({style:selected,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color:selectedColor}),signal:AbortSignal.timeout(190000)});const body=await response.json();if(!response.ok)throw Error(body.error||'Сервис временно недоступен.');if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image||''))throw Error('Сервис вернул неожиданный формат.');result=body.image;message();
+ }catch(e){if(e instanceof TypeError){connected=false;message('Запустите Start-Codex.cmd и проверьте доступ к локальному компьютеру в браузере.',true)}else message(e.name==='TimeoutError'?'Codex не ответил вовремя.':e.message||'Запрос не удался.',true)}finally{busy=false;update()}
 };
 update();
-const api='http://127.0.0.1:17840';
-let code='';
-$('connect').onclick=()=>{$('pairing').hidden=!$('pairing').hidden;if(!$('pairing').hidden)$('pair-code').focus()};
-$('pair-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('pair-submit').click()});
-$('pair-submit').onclick=async()=>{
-  const value=$('pair-code').value.trim();if(!/^\d{8}$/.test(value)){message('Введите восемь цифр из окна запуска.',true);return}
-  $('pair-submit').disabled=true;
+const api='http://127.0.0.1:17840', bridge='yana-hair-v2';
+let probing=false;
+async function probeCodex(){
+  if(probing||busy||document.hidden)return;
+  probing=true;
+  let ready=false;
   try{
-    const r=await fetch(api+'/api/status',{headers:{Authorization:'Bearer '+value},cache:'no-store',signal:AbortSignal.timeout(10000)});
-    if(!r.ok)throw Error(r.status===401?'Код не подошёл. Скопируйте текущий код из окна запуска.':'Локальный Codex недоступен.');
-    if(!(await r.json()).configured)throw Error('Codex не найден. Проверьте окно запуска.');
-    code=value;connected=true;$('connect').textContent='Codex подключён';$('pairing').hidden=true;$('pair-code').value='';message();
-  }catch(e){code='';connected=false;$('connect').textContent='Подключить Codex';message(e instanceof TypeError||e.name==='TimeoutError'?'Запустите «Запустить Codex» и разрешите доступ к локальному компьютеру в браузере.':e.message,true)}
-  finally{$('pair-submit').disabled=false;update()}
-};
+    const r=await fetch(api+'/api/status',{headers:{'X-Yana-Client':bridge},cache:'no-store',signal:AbortSignal.timeout(2400)});
+    if(r.ok){const s=await r.json();ready=s.configured===true&&s.bridge===bridge;}
+  }catch{}
+  finally{probing=false;if(connected!==ready){connected=ready;update();}}
+}
+void probeCodex();
+window.addEventListener('focus',probeCodex);
+document.addEventListener('visibilitychange',probeCodex);
+setInterval(probeCodex,6000);
 </script></body></html>
