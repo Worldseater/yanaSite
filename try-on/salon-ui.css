@@ -113,9 +113,9 @@ section+section {border-color:var(--line)}
 }
 .photo-input-row .drop strong {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 .photo-input-row #pastePhoto {
-  position:absolute;z-index:2;inset-block-start:2px;inset-inline-end:8px;
+  position:absolute;z-index:2;inset-block-start:2px;inset-inline-end:-3.5px;
   translate:0 -100%;width:44px;height:40px;min-height:0;padding:0;
-  display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--accent)
+  display:grid;align-items:center;justify-items:end;border:0;border-radius:8px;background:transparent;color:var(--accent)
 }
 .photo-input-row #pastePhoto svg {display:block;pointer-events:none}
 .photo-input-row button:disabled {opacity:.55;cursor:not-allowed}
@@ -126,7 +126,6 @@ section+section {border-color:var(--line)}
 }
 @media (max-width:360px) {
   .photo-input-row .drop {padding-inline:37px}
-  .photo-input-row #pastePhoto {inset-inline-end:6px}
 }
 @media (prefers-reduced-motion:reduce) {.photo-input-row{transition:none}}
 
