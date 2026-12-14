@@ -47,6 +47,7 @@ section[id],#contacts{scroll-margin-top:88px}
 .header-layout{min-height:108px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px}
 .wordmark{display:block;width:140px;padding-block:5px}
 .wordmark img{width:100%;height:auto;transform:scale(1.12)}
+.site-header .wordmark img{transform:scale(1.23);filter:url(#nudaya-ink)}
 .header-nav{display:flex;align-items:center;justify-content:center;gap:clamp(16px,2.1vw,36px);font-size:14px}
 .header-nav a:hover,.site-footer nav a:hover,.footer-bottom a:hover{text-decoration:underline;text-underline-offset:4px}
 .header-cta{justify-self:end}
@@ -260,6 +261,7 @@ section[id],#contacts{scroll-margin-top:calc(var(--site-header-height) + 18px)}
 <body>
 <a class="skip" href="#MainContent">Перейти к содержимому</a>
 <!-- ХЕДЕР -->
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute"><defs><filter id="nudaya-ink" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="1.48" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="1.48" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="1.48" offset="0"/></feComponentTransfer></filter></defs></svg>
 <header class="site-header" id="SiteHeader">
   <div class="shell header-layout">
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="header-nav" aria-label="Открыть меню"><span></span><span></span></button>
@@ -285,7 +287,7 @@ section[id],#contacts{scroll-margin-top:calc(var(--site-header-height) + 18px)}
   <section class="section" id="hair-tryon" aria-labelledby="hair-tryon-title">
     <div class="shell">
       <div class="section-head"><div><h2 id="hair-tryon-title">Примерочная причёсок</h2></div></div>
-      <iframe id="hair-frame" src="try-on/index.html?ui=21" title="Примерочная причёсок" allow="loopback-network 'self'; local-network-access 'self'; clipboard-read 'self'" style="display:block;width:100%;height:940px;border:0"></iframe>
+      <iframe id="hair-frame" src="try-on/index.html?ui=22" title="Примерочная причёсок" allow="loopback-network 'self'; local-network-access 'self'; clipboard-read 'self'" style="display:block;width:100%;height:940px;border:0"></iframe>
     </div>
     <script>(()=>{const el=document.getElementById('hair-frame');el.addEventListener('load',()=>{try{const doc=el.contentDocument;if(!doc?.body)return;const fonts=document.getElementById('site-fonts');if(fonts&&!doc.getElementById(fonts.id))doc.head.prepend(doc.importNode(fonts,true));const d=doc.body;const resize=()=>{el.style.height=Math.ceil(d.getBoundingClientRect().height+2)+'px'};new ResizeObserver(resize).observe(d);resize();doc.fonts?.ready.then(resize)}catch{}})})();</script>
   </section>
