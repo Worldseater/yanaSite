@@ -92,3 +92,5 @@ section+section {border-color:var(--line)}
 @media(max-width:730px) {
   .catalog-rail .sw-controls {inset-inline:-8px}
 }
+
+.style:disabled,.swatch:disabled{cursor:default}
