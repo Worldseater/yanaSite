@@ -80,7 +80,7 @@ section+section {border-color:var(--line)}
 
 .catalog-rail {position:relative}
 .catalog-rail .sw-controls {
-  position:absolute;z-index:3;inset-inline:-10px;top:calc(50% - .82rem);
+  position:absolute;z-index:3;inset-inline:-22px;top:calc(50% - 1.15rem);
   transform:translateY(-50%);display:flex;justify-content:space-between;
   align-items:center;gap:0;margin:0;pointer-events:none
 }
@@ -88,9 +88,6 @@ section+section {border-color:var(--line)}
 .catalog-rail .sw-arrow:is(:disabled,.swiper-button-disabled) {color:#4d152488;border-color:#4d152455;opacity:1;pointer-events:none}
 @media (hover:hover) {
   .catalog-rail .sw-arrow:not(:disabled,.swiper-button-disabled):hover {background:var(--accent);color:#fff}
-}
-@media(max-width:730px) {
-  .catalog-rail .sw-controls {inset-inline:-8px}
 }
 
 .style:disabled,.swatch:disabled{cursor:default}
@@ -131,3 +128,7 @@ section+section {border-color:var(--line)}
   .photo-input-row #pastePhoto {inset-inline-end:6px}
 }
 @media (prefers-reduced-motion:reduce) {.photo-input-row{transition:none}}
+
+.panel--settings section+section{border-top:0;padding-top:0;margin-top:clamp(22px,2.4vw,30px)}
+.panel--settings .palette-heading{margin-top:clamp(19px,2vw,27px)}
+.panel--settings .palette-heading~.chips{margin-top:10px}
