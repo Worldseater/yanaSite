@@ -102,3 +102,24 @@ section+section {border-color:var(--line)}
 @media(hover:hover){.chips .swatch:not(:disabled):hover{box-shadow:0 0 0 2px #4d152455;transform:translateY(-1px)}}
 
 .stage.is-demo img{object-fit:cover;object-position:center top}
+
+.photo-input-row {
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:stretch;
+  gap:4px;padding:4px;border:1px dashed #4d15248c;border-radius:12px;background:#fff;
+  transition:border-color var(--time-ui) var(--ease-ui),background-color var(--time-ui) var(--ease-ui)
+}
+.photo-input-row.drag {outline:2px solid var(--accent);outline-offset:2px;background:#4d152408}
+.photo-input-row .drop {min-width:0;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent}
+.photo-input-row .drop strong {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-input-row #pastePhoto {gap:6px;min-height:44px;padding:8px 13px;font-size:.88rem;white-space:nowrap}
+.photo-input-row #pastePhoto svg {flex:none}
+.photo-input-row button:disabled {opacity:.55;cursor:not-allowed}
+@media (hover:hover) {
+  .photo-input-row:hover {border-color:var(--accent)}
+  .photo-input-row .drop:hover:not(:disabled) {box-shadow:none;background:#4d152409}
+}
+@media (max-width:360px) {
+  .photo-input-row #pastePhoto {padding-inline:9px}
+  .photo-input-row .drop {padding-inline:8px}
+}
+@media (prefers-reduced-motion:reduce) {.photo-input-row{transition:none}}
