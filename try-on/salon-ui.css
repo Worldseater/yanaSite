@@ -113,16 +113,16 @@ section+section {border-color:var(--line)}
 }
 .photo-input-row .drop strong {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 .photo-input-row #pastePhoto {
-  position:absolute;z-index:2;inset-block-start:0;inset-inline-end:8px;
-  translate:0 -50%;width:44px;height:40px;min-height:0;padding:0;
-  display:grid;place-items:center;border:0;border-radius:8px;background:#fff;color:var(--accent)
+  position:absolute;z-index:2;inset-block-start:2px;inset-inline-end:8px;
+  translate:0 -100%;width:44px;height:40px;min-height:0;padding:0;
+  display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--accent)
 }
 .photo-input-row #pastePhoto svg {display:block;pointer-events:none}
 .photo-input-row button:disabled {opacity:.55;cursor:not-allowed}
 @media (hover:hover) {
   .photo-input-row:hover {border-color:var(--accent)}
   .photo-input-row .drop:hover:not(:disabled) {box-shadow:none;background:#4d152409}
-  .photo-input-row #pastePhoto:not(:disabled):hover {background:#fff;color:#2c0913;box-shadow:0 2px 8px #4d152421}
+  .photo-input-row #pastePhoto:not(:disabled):hover {background:transparent;color:#2c0913;box-shadow:none}
 }
 @media (max-width:360px) {
   .photo-input-row .drop {padding-inline:37px}
