@@ -20,7 +20,7 @@ main,footer {max-width:none;padding-inline:0}
 .panelHead {gap:12px;margin-bottom:clamp(11px,1.6vw,19px)}
 .stage {flex:1 1 auto;min-height:clamp(320px,44vw,545px);height:auto;background:#fafafa;border:1px solid var(--line);border-radius:12px}
 .stage img {object-fit:contain}
-.badge {background:var(--accent);color:#fff;font-size:.81rem}
+.badge {display:inline-flex;align-items:center;justify-content:center;padding:8px 10px 6px;line-height:1;background:var(--accent);color:#fff;font-size:.81rem}
 .divider::after {color:var(--accent);border:1px solid var(--line);box-shadow:none}
 .help,footer,#status {font-size:.875rem}
 footer {margin:12px 0 0;padding:0;color:#575150}
