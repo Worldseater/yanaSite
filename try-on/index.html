@@ -15,7 +15,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .stage .after{clip-path:inset(0 0 0 var(--split))}
 .divider{pointer-events:none;position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#fff;transform:translateX(-1px)}
-.divider::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--paper);border-radius:50%;width:41px;height:41px;display:grid;place-items:center;box-shadow:0 2px 8px #0004;color:var(--accent)}
+.divider::after{content:none}
 .range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .stage:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .badge{pointer-events:none;position:absolute;top:12px;background:#24191bdf;color:white;border-radius:50px;padding:4px 10px;font-size:12px}.beforeLabel{left:12px}.afterLabel{right:12px}
