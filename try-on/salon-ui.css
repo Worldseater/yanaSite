@@ -133,3 +133,9 @@ section+section {border-color:var(--line)}
 .panel--settings section+section{border-top:0;padding-top:0;margin-top:clamp(22px,2.4vw,30px)}
 .panel--settings .palette-heading{margin-top:clamp(19px,2vw,27px)}
 .panel--settings .palette-heading~.chips{margin-top:10px}
+
+.panel--settings{display:flex;flex-direction:column}
+.try-on-action{margin-top:auto;padding-top:clamp(22px,3vw,34px)}
+.try-on-action .actions{margin-top:0}
+.try-on-action #status{margin:0 0 7px;min-height:1.5em}
+.try-on-action #status:empty{margin:0;min-height:0}
