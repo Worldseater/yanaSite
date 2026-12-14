@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' http://127.0.0.1:17840; base-uri 'none'; form-action 'none'"><title>Примерочная причёсок для салона</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' http://127.0.0.1:17840; base-uri 'none'; form-action 'none'"><title>Примерочная причёсок для салона</title>
 <link rel="stylesheet" href="swiper.css"><style>
 :root{color-scheme:light;--bg:#f4efe9;--paper:#fbf8f4;--ink:#221c1b;--muted:#655952;--accent:#4d1524;--line:#dcd0c7;--pink:#efe2e2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
@@ -40,7 +40,7 @@ button,input,a{font:inherit}button:focus-visible,a:focus-visible,input:focus-vis
 :root{--bg:#fff;--paper:#fff;--ink:#141414;--line:#ded8d9}.drop{background:#fff}.stage{background:#f4f3f3}.link-codex{display:flex;flex-wrap:wrap;gap:8px}.link-codex a{display:inline-flex;align-items:center;text-decoration:none}.tag{display:none}#pairing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}#pair-code{border:1px solid var(--line);border-radius:8px;font:inherit;width:110px;padding:8px}.layout{margin-bottom:20px}footer{padding-bottom:18px}body{display:flow-root}</style><link rel="stylesheet" href="salon-ui.css?ui=23"></head>
 <body>
 <main><div class="layout"><div class="panel panel--preview">
-<div class="stage" id="stage" aria-busy="false"><img id="before" alt="Исходный портрет"><img id="after" class="after" alt="Портрет после примерки"><span class="badge beforeLabel" id="beforeLabel" hidden>До</span><span class="badge afterLabel" id="afterLabel">После</span><div class="divider" id="divider"></div><input id="range" class="range" type="range" min="0" max="100" value="50" aria-label="Граница сравнения: слева до, справа после"><div class="photo-loader" aria-hidden="true"><div class="photo-loader-pill"><span class="photo-loader-ring"></span><span class="photo-loader-text">Готовим примерку…</span></div></div></div>
+<div class="stage" id="stage" aria-busy="false"><img id="before" alt="Исходный портрет"><img id="after" class="after" alt="Портрет после примерки"><span class="badge beforeLabel" id="beforeLabel" hidden>До</span><span class="badge afterLabel" id="afterLabel">После</span><div class="divider" id="divider"></div><input id="range" class="range" type="range" min="0" max="100" value="50" aria-label="Граница сравнения: слева до, справа после"><div class="photo-loader" aria-hidden="true"><div class="photo-loader-pill"><span class="photo-loader-ring"></span><span class="photo-loader-text" id="generatingText">Готовим примерку…</span></div></div></div>
 <div class="under"><a id="download" class="download-link" download="hair-preview.jpg" hidden>Скачать фото</a></div></div>
 <div class="panel panel--settings"><section><div class="panelHead"><h2>1. Фото</h2></div>
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden><span id="uploadHint" class="visually-hidden" role="status" aria-live="polite"></span><div class="photo-input-row" id="photoDrop">
@@ -58,38 +58,17 @@ const palette=[['original','Как на фото','#775447'],['black','Нату�
 const $=id=>document.getElementById(id);
 let photoWidth=0, photoHeight=0;
 let selected='bob', selectedColor='original', photo=null, result=null, connected=false, busy=false, loadingPhoto=false, requestId=0;
-let resultBase=null, visibleColor='original', colorJob=0, recolorPending=false, comparisonVisible=null;
-function clearResult(){
-  ++colorJob;recolorPending=false;resultBase=null;result=null;
-}
-function withDeadline(work){
-  let timer;
-  return Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Recolor timeout')),30000)})]).finally(()=>clearTimeout(timer));
-}
-async function chooseColor(id,hex){
+let resultBase=null, comparisonVisible=null;
+function clearResult(){resultBase=null;result=null}
+function chooseColor(id){
   if(busy||loadingPhoto)return;
   if(!photo){nudgeUpload();return}
-  if(selectedColor===id)return;
+  if(selectedColor===id && (!resultBase||resultBase.style!==selected||resultBase.color===id||!connected))return;
   selectedColor=id;
-  const ticket=++colorJob, snapshot=resultBase;
-  if(!snapshot){message();update();return}
-  if(id===snapshot.color||snapshot.variants.has(id)){
-    result=id===snapshot.color?snapshot.data:snapshot.variants.get(id);
-    visibleColor=id;recolorPending=false;message();update();return;
-  }
-  recolorPending=true;message('Меняем цвет…');update();
-  try{
-    snapshot.editor??=import('./vision/hair-color.js').then(m=>m.makeHairColorEditor(snapshot.original,snapshot.data));
-    const updated=await withDeadline(snapshot.editor.then(edit=>edit(id,hex)));
-    if(ticket!==colorJob||snapshot!==resultBase)return;
-    snapshot.variants.set(id,updated);result=updated;visibleColor=id;message();
-  }catch{
-    if(ticket!==colorJob||snapshot!==resultBase)return;
-    snapshot.editor=null;selectedColor=visibleColor;
-    message('Не удалось изменить оттенок. Предыдущий результат сохранён.',true);
-  }finally{
-    if(ticket===colorJob&&snapshot===resultBase){recolorPending=false;update()}
-  }
+  message();update();
+  if(!resultBase||resultBase.style!==selected||resultBase.color===id)return;
+  if(!connected){message('Запустите Codex, затем нажмите «Примерить на моём фото».',true);return}
+  void generate(true);
 }
 function message(t='',error=false){$('status').textContent=t;$('status').classList.toggle('error',error)}
 function setComparison(on){
@@ -105,13 +84,13 @@ function update(){const own=!!photo;const canCompare=!own||!!result; $('stage').
   if(canCompare)$('after').src=own?result:assets.bob; else $('after').removeAttribute('src');
   if(own&&result){$('download').href=result;$('download').download='hairstyle-'+(resultBase?.style||selected)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[result.slice(5,result.indexOf(';'))]||'png');}
   $('download').hidden=!(own&&result);$('colorName').textContent=palette.find(x=>x[0]===selectedColor)[1];
-  $('go').disabled=busy||recolorPending||loadingPhoto||!own||!connected;$('drop').disabled=busy;$('pastePhoto').disabled=busy;
-  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?(resultBase?.style===selected?'Примерить заново':'Примерить на моём фото'):'Запустите Codex'):'Загрузите фото для примерки';
+  $('go').disabled=busy||loadingPhoto||!own||!connected;$('drop').disabled=busy;$('pastePhoto').disabled=busy;
+  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?(resultBase?.style===selected&&resultBase?.color===selectedColor?'Примерить заново':'Примерить на моём фото'):'Запустите Codex'):'Загрузите фото для примерки';
   document.querySelectorAll('.swatch').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.color===selectedColor))});
   document.querySelectorAll('.style').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.style===selected))});
 }
-for(const [id,title] of styles){const b=document.createElement('button');b.type='button';b.className='style';b.dataset.style=id;const image=new Image();image.src=assets[id];image.alt='';const span=document.createElement('strong');span.textContent=title;b.append(image,span);b.onclick=()=>{if(busy)return;if(!photo){nudgeUpload();return}if(selected===id)return;selected=id;if(!recolorPending)message();update()};const slide=document.createElement('div');slide.className='swiper-slide';slide.append(b);$('styles').append(slide)}
-for(const [id,title,hex] of palette){const b=document.createElement('button');b.type='button';b.className='swatch'+(id==='original'?' original':'');b.dataset.color=id;b.style.setProperty('--sw',hex);b.title=title;b.setAttribute('aria-label',title);if(id==='original')b.textContent='↺';b.onclick=()=>chooseColor(id,hex);$('colors').append(b)}
+for(const [id,title] of styles){const b=document.createElement('button');b.type='button';b.className='style';b.dataset.style=id;const image=new Image();image.src=assets[id];image.alt='';const span=document.createElement('strong');span.textContent=title;b.append(image,span);b.onclick=()=>{if(busy)return;if(!photo){nudgeUpload();return}if(selected===id)return;selected=id;message();update()};const slide=document.createElement('div');slide.className='swiper-slide';slide.append(b);$('styles').append(slide)}
+for(const [id,title,hex] of palette){const b=document.createElement('button');b.type='button';b.className='swatch'+(id==='original'?' original':'');b.dataset.color=id;b.style.setProperty('--sw',hex);b.title=title;b.setAttribute('aria-label',title);if(id==='original')b.textContent='↺';b.onclick=()=>chooseColor(id);$('colors').append(b)}
 const catalog=document.querySelector('.catalog');
 if(typeof window.Swiper==='function'){
   new window.Swiper(catalog,{slidesPerView:2.45,spaceBetween:8,speed:300,watchOverflow:true,a11y:{prevSlideMessage:'Предыдущие причёски',nextSlideMessage:'Следующие причёски'},navigation:{prevEl:$('hairPrev'),nextEl:$('hairNext')},breakpoints:{720:{slidesPerView:3,spaceBetween:9}}});
@@ -170,12 +149,35 @@ async function load(f){if(busy)return;const id=++requestId;
   }catch{if(id===requestId)message('Не удалось открыть фото. Попробуйте другой файл.',true)}
   finally{URL.revokeObjectURL(url);if(id===requestId){loadingPhoto=false;update()}}
 }
-$('go').onclick=async()=>{if(!photo){update();message();return}
- if(busy||recolorPending||!connected)return;
- busy=true;update();message('Codex готовит примерку…');
- try{const response=await fetch(api+'/api/try-on',{method:'POST',headers:{'Content-Type':'application/json','X-Yana-Client':bridge},body:JSON.stringify({style:selected,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color:selectedColor}),signal:AbortSignal.timeout(190000)});const body=await response.json();if(!response.ok)throw Error(body.error||'Сервис временно недоступен.');if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image||''))throw Error('Сервис вернул неожиданный формат.');result=body.image;visibleColor=selectedColor;resultBase={data:body.image,original:photo,style:selected,color:selectedColor,editor:null,variants:new Map()};message();
- }catch(e){if(e instanceof TypeError){connected=false;message('Запустите Start-Codex.cmd и проверьте доступ к локальному компьютеру в браузере.',true)}else message(e.name==='TimeoutError'?'Codex не ответил вовремя.':e.message||'Запрос не удался.',true)}finally{busy=false;update()}
-};
+async function generate(shadeOnly=false){
+  if(!photo||busy||loadingPhoto||!connected)return;
+  const style=selected, color=selectedColor;
+  busy=true;
+  $('generatingText').textContent=shadeOnly?'Меняем цвет…':'Готовим примерку…';
+  update();message();
+  try{
+    const response=await fetch(api+'/api/try-on',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Yana-Client':bridge},
+      body:JSON.stringify({style,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color}),
+      signal:AbortSignal.timeout(190000)
+    });
+    const body=await response.json();
+    if(!response.ok)throw Error(body.error||'Сервис временно недоступен.');
+    if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image||''))throw Error('Сервис вернул неожиданный формат.');
+    const ready=new Image();
+    ready.src=body.image;
+    await ready.decode();
+    result=body.image;resultBase={style,color};
+  }catch(e){
+    if(e instanceof TypeError){
+      connected=false;
+      message('Запустите Start-Codex.cmd и проверьте доступ к локальному компьютеру в браузере.',true);
+    }else if(e.name==='TimeoutError')message('Codex не ответил вовремя.',true);
+    else if(e.name==='EncodingError')message('Не удалось открыть сгенерированное фото.',true);
+    else message(e.message||'Запрос не удался.',true);
+  }finally{busy=false;update()}
+}
+$('go').onclick=()=>generate();
 update();
 const api='http://127.0.0.1:17840', bridge='yana-hair-v2';
 let probing=false;
