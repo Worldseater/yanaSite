@@ -142,3 +142,5 @@ section+section {border-color:var(--line)}
 .stage:has(.range:focus-visible) .divider{box-shadow:0 0 0 1px var(--accent)}
 .photo-input-row.needs-photo{border-color:#b52f48;background:#fff2f4;box-shadow:0 0 0 2px #b52f4838}
 .photo-input-row.needs-photo .drop{color:#8e2036}
+
+.photo-loader-text{translate:0 2px}
