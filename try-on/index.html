@@ -91,7 +91,7 @@ function update(){const own=!!photo;const canCompare=!own||!!result; $('stage').
   if(own&&result){$('download').href=result;$('download').download='hairstyle-'+(resultBase?.style||selected)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[result.slice(5,result.indexOf(';'))]||'png');}
   $('download').hidden=!(own&&result);$('colorName').textContent=palette.find(x=>x[0]===selectedColor)[1];
   $('go').disabled=busy||loadingPhoto||!own||!connected;$('drop').disabled=busy;$('pastePhoto').disabled=busy;
-  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?(remoteApi?'Примерить и сохранить фото у Вадима':(resultBase?.style===selected&&resultBase?.color===selectedColor?'Примерить заново':'Примерить на моём фото')):(remoteApi?'Сервис сейчас недоступен':'Запустите Codex')):'Загрузите фото для примерки';
+  $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?(remoteApi?'Примерить':(resultBase?.style===selected&&resultBase?.color===selectedColor?'Примерить заново':'Примерить на моём фото')):(remoteApi?'Сервис сейчас недоступен':'Запустите Codex')):'Загрузите фото для примерки';
   document.querySelectorAll('.swatch').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.color===selectedColor))});
   document.querySelectorAll('.style').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.style===selected))});
 }
