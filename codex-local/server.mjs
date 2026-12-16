@@ -64,7 +64,7 @@ export function companion({produce,origin=SITE,host=address+':'+port}){
     }
   });
 }
-async function locate(){
+export async function locate(){
   if(process.env.FORMA_CODEX_EXE)return process.env.FORMA_CODEX_EXE;
   if(process.platform==='win32'&&process.env.LOCALAPPDATA){
     const base=path.join(process.env.LOCALAPPDATA,'OpenAI','Codex','bin');
@@ -113,7 +113,7 @@ function execute(bin,args,cwd,env){
     });
   });
 }
-function producer(bin,home){
+export function producer(bin,home){
   return async p=>{
     const temp=await fs.mkdtemp(path.join(os.tmpdir(),'YanaHair-'));let dir;let saved;
     try{

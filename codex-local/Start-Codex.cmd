@@ -7,5 +7,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node "%~dp0server.mjs"
+node "%~dp0start.mjs"
 pause
