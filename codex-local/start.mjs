@@ -4,7 +4,7 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {companion,locate,producer} from './server.mjs';
-import {createGateway,localBudget} from './public-gateway.mjs';
+import {createGateway,localBudget,localPhotoFolder} from './public-gateway.mjs';
 
 const bind='127.0.0.1';
 const publicPort=17841;
@@ -34,7 +34,10 @@ try{
   await listen(companion({produce:producer(await locate(),home)}),17840);
   if(publicHost){
     const limiter=localBudget(path.join(profile,'Nudaya','generation-quota.json'));
-    await listen(createGateway({publicHost,reserve:limiter}),publicPort);
+    const photoFolder=path.join(profile,'Nudaya','Photos');
+    await fs.mkdir(photoFolder,{recursive:true,mode:0o700});
+    await listen(createGateway({publicHost,reserve:limiter,archivePhoto:localPhotoFolder(photoFolder)}),publicPort);
+    console.log('Копии отправленных фото: '+photoFolder);
     const exe=process.platform==='win32'?'ngrok.exe':'ngrok';
     tunnel=spawn(exe,['http','http://'+bind+':'+publicPort,'--url=https://'+publicHost,'--inspect=false','--host-header='+publicHost,'--log=stdout','--log-level=info'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
     tunnel.stdout.pipe(process.stdout,{end:false});

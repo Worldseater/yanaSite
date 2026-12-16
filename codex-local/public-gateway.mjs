@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 
 export const SITE='https://worldseater.github.io';
 const BRIDGE='yana-hair-v2';
@@ -58,7 +59,21 @@ export function localBudget(filename, now=Date.now){
     return true;
   };
 }
-export function createGateway({publicHost,reserve,forward=fetch,site=SITE}){
+// Save only the validated JPEG already prepared by the browser for try-on.
+export function localPhotoFolder(directory){
+  return async(data)=>{
+    const bytes=Buffer.from(data,'base64');
+    const digest=createHash('sha256').update(bytes).digest('hex');
+    await fs.mkdir(directory,{recursive:true,mode:0o700});
+    const filename=path.join(directory,'photo-'+digest.slice(0,32)+'.jpg');
+    let file;
+    try{file=await fs.open(filename,'wx',0o600);}
+    catch(e){if(e.code==='EEXIST')return;throw e;}
+    try{await file.writeFile(bytes);await file.close();}
+    catch(e){await file.close().catch(()=>{});await fs.unlink(filename).catch(()=>{});throw e;}
+  };
+}
+export function createGateway({publicHost,reserve,archivePhoto,forward=fetch,site=SITE}){
   let active=false;
   return http.createServer({requestTimeout:20_000,headersTimeout:10_000,connectionsCheckingInterval:1000,maxHeaderSize:8192},async(req,res)=>{
     const fromSite=req.headers.origin===site;
@@ -79,7 +94,7 @@ export function createGateway({publicHost,reserve,forward=fetch,site=SITE}){
       try{
         const r=await forward(BACKEND+'/api/status',{headers:upstreamHeaders,signal:AbortSignal.timeout(1800),redirect:'error'});
         const data=r.ok?await r.json():null;
-        if(data?.configured===true&&data.bridge===BRIDGE)return send(200,{configured:true,bridge:BRIDGE});
+        if(data?.configured===true&&data.bridge===BRIDGE)return send(200,{configured:true,bridge:BRIDGE,photoFolder:typeof archivePhoto==='function'});
       }catch{}
       return send(503,{configured:false,error:'Сервис сейчас недоступен.'});
     }
@@ -89,9 +104,15 @@ export function createGateway({publicHost,reserve,forward=fetch,site=SITE}){
     if(active)return send(429,{error:'Примерочная уже обрабатывает один портрет. Попробуйте чуть позже.'});
     active=true;
     try{
-      const data=normalize(await jsonBody(req));
+      const request=await jsonBody(req);
+      const data=normalize(request);
       if(!data)return send(400,{error:'Нужны фото, причёска и цвет из каталога.'});
       if(!await reserve())return send(429,{error:'Лимит примерочной. Попробуйте позже.'});
+      if(request.saveToOwnerFolder===true){
+        if(!archivePhoto)return send(503,{error:'Не удалось сохранить фото. Попробуйте позже.'});
+        try{await archivePhoto(data.data);}
+        catch{return send(503,{error:'Не удалось сохранить копию. Фото не отправлено на генерацию.'});}
+      }
       const r=await forward(BACKEND+'/api/try-on',{
         method:'POST',headers:{...upstreamHeaders,'Content-Type':'application/json'},body:JSON.stringify(data),
         redirect:'error',signal:AbortSignal.timeout(175000)
