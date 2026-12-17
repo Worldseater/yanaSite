@@ -37,7 +37,7 @@ button,input,a{font:inherit}button:focus-visible,a:focus-visible,input:focus-vis
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.swatch{width:37px;height:37px;border:1px solid var(--line);border-radius:50%;background:var(--sw);cursor:pointer;line-height:1}.swatch[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}.swatch.original{background:conic-gradient(#4d2c20,#d8b381,#7f523e,#382922,#4d2c20);color:white;text-shadow:0 1px 3px #000}.color-label{margin-top:16px;font-weight:650;font-size:13px}.paste-bar{display:flex;gap:9px;align-items:center;margin-top:8px;flex-wrap:wrap}.paste-bar .plain{min-height:34px;padding:4px 9px}.note{font-size:12px;color:var(--muted)}
 
 .catalog{margin-top:11px;padding:2px!important;min-width:0}.catalog .swiper-slide{height:auto}.catalog .style{width:100%;height:100%;display:block}.catalog .style img{aspect-ratio:0.91;object-position:center 25%}.catalog .style strong{min-height:2.55em}.sw-controls{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}.sw-arrow{width:39px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--accent);padding:0 0 2px;display:grid;place-items:center;line-height:1;font-size:26px;cursor:pointer}.sw-arrow:hover:not(:disabled){background:var(--pink)}.sw-arrow:disabled,.sw-arrow.swiper-button-disabled{opacity:.38;cursor:default}.under{justify-content:flex-end}.under:has(#download[hidden]){display:none}.panel{min-width:0}.intro{margin-bottom:24px}.catalog-fallback .swiper-wrapper{overflow:auto;scroll-snap-type:x mandatory}.catalog-fallback .swiper-slide{width:32%;min-width:104px;scroll-snap-align:start}
-:root{--bg:#fff;--paper:#fff;--ink:#141414;--line:#ded8d9}.drop{background:#fff}.stage{background:#f4f3f3}.link-codex{display:flex;flex-wrap:wrap;gap:8px}.link-codex a{display:inline-flex;align-items:center;text-decoration:none}.tag{display:none}#pairing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}#pair-code{border:1px solid var(--line);border-radius:8px;font:inherit;width:110px;padding:8px}.layout{margin-bottom:20px}footer{padding-bottom:18px}body{display:flow-root}</style><link rel="stylesheet" href="salon-ui.css?ui=24"></head>
+:root{--bg:#fff;--paper:#fff;--ink:#141414;--line:#ded8d9}.drop{background:#fff}.stage{background:#f4f3f3}.link-codex{display:flex;flex-wrap:wrap;gap:8px}.link-codex a{display:inline-flex;align-items:center;text-decoration:none}.tag{display:none}#pairing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}#pair-code{border:1px solid var(--line);border-radius:8px;font:inherit;width:110px;padding:8px}.layout{margin-bottom:20px}footer{padding-bottom:18px}body{display:flow-root}</style><link rel="stylesheet" href="salon-ui.css?ui=25"></head>
 <body>
 <main><div class="layout"><div class="panel panel--preview">
 <div class="stage" id="stage" aria-busy="false"><img id="before" alt="Исходный портрет"><img id="after" class="after" alt="Портрет после примерки"><span class="badge beforeLabel" id="beforeLabel" hidden>До</span><span class="badge afterLabel" id="afterLabel">После</span><div class="divider" id="divider"></div><input id="range" class="range" type="range" min="0" max="100" value="50" aria-label="Граница сравнения: слева до, справа после"><div class="photo-loader" aria-hidden="true"><div class="photo-loader-pill"><span class="photo-loader-ring"></span><span class="photo-loader-text" id="generatingText">Готовим примерку…</span></div></div></div>
@@ -47,7 +47,7 @@ button,input,a{font:inherit}button:focus-visible,a:focus-visible,input:focus-vis
   <button type="button" class="drop" id="drop"><strong id="fileName">Загрузить фото</strong></button>
   <button type="button" class="plain" id="pastePhoto" aria-label="Вставить фото из буфера обмена" title="Вставить фото из буфера обмена"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 13h8m-8 4h6"/></svg></button>
 </div></section>
-<section><h2>2. Причёска</h2><div class="catalog-rail"><div class="catalog swiper" aria-label="Варианты причёсок"><div class="swiper-wrapper" id="styles"></div></div><div class="sw-controls"><button type="button" class="sw-arrow" id="hairPrev" aria-label="Предыдущие причёски"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="14 6 8 12 14 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="sw-arrow" id="hairNext" aria-label="Следующие причёски"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="10 6 16 12 10 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><h2 class="palette-heading">3. Цвет волос</h2><div class="visually-hidden" id="colorLabel">Цвет волос · <span id="colorName">Как на фото</span></div>
+<section><div class="catalog-heading"><h2>2. Причёска</h2><div class="style-filters" role="group" aria-label="Каталог причёсок"><button type="button" class="style-filter" id="menFilter" aria-label="Мужские причёски" aria-controls="styles" aria-pressed="false">Муж</button><button type="button" class="style-filter" id="womenFilter" aria-label="Женские причёски" aria-controls="styles" aria-pressed="true">Жен</button></div></div><div class="catalog-rail"><div class="catalog swiper" aria-label="Варианты причёсок"><div class="swiper-wrapper" id="styles"></div></div><div class="sw-controls"><button type="button" class="sw-arrow" id="hairPrev" aria-label="Предыдущие причёски"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="14 6 8 12 14 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="sw-arrow" id="hairNext" aria-label="Следующие причёски"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="10 6 16 12 10 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><h2 class="palette-heading">3. Цвет волос</h2><div class="visually-hidden" id="colorLabel">Цвет волос · <span id="colorName">Как на фото</span></div>
 <div class="chips" id="colors" role="group" aria-labelledby="colorLabel"></div></section>
 <div class="try-on-action"><p id="status" role="status" aria-live="polite"></p><div class="actions"><button id="go" type="button" class="primary" disabled>Загрузите фото для примерки</button></div></div></div></div></main>
 <script src="swiper.js"></script><script src="remote-config.js?v=1"></script>
@@ -67,6 +67,8 @@ const offlineMessage=remoteApi?'Сервис сейчас недоступен. 
 let photoWidth=0, photoHeight=0;
 let selected='bob', selectedColor='original', photo=null, result=null, connected=false, busy=false, loadingPhoto=false, requestId=0;
 let resultBase=null, comparisonVisible=null, menReady=false;
+let visibleGroup='women';
+const styleByGroup={women:'bob',men:'men-buzz'};
 const needsServerUpdate=()=>menIds.has(selected)&&!menReady;
 function clearResult(){resultBase=null;result=null}
 function chooseColor(id){
@@ -93,19 +95,45 @@ function update(){const own=!!photo;const canCompare=!own||!!result; $('stage').
   if(canCompare)$('after').src=own?result:assets.bob; else $('after').removeAttribute('src');
   if(own&&result){$('download').href=result;$('download').download='hairstyle-'+(resultBase?.style||selected)+'.'+({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[result.slice(5,result.indexOf(';'))]||'png');}
   $('download').hidden=!(own&&result);$('colorName').textContent=palette.find(x=>x[0]===selectedColor)[1];
+  $('menFilter').disabled=busy;$('womenFilter').disabled=busy;
   $('go').disabled=busy||loadingPhoto||!own||!connected||needsServerUpdate();$('drop').disabled=busy;$('pastePhoto').disabled=busy;
   $('go').textContent=busy?'Готовим примерку…':loadingPhoto?'Открываем фото…':own?(connected?(needsServerUpdate()?'Обновите локальный сервер':remoteApi?'Примерить':(resultBase?.style===selected&&resultBase?.color===selectedColor?'Примерить заново':'Примерить на моём фото')):(remoteApi?'Сервис сейчас недоступен':'Запустите Codex')):'Загрузите фото для примерки';
   document.querySelectorAll('.swatch').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.color===selectedColor))});
   document.querySelectorAll('.style').forEach(b=>{b.disabled=busy;b.setAttribute('aria-disabled',String(busy||!own));b.setAttribute('aria-pressed',String(own&&b.dataset.style===selected))});
 }
-for(const [id,title] of styles){const b=document.createElement('button');b.type='button';b.className='style';b.dataset.style=id;const image=new Image();image.src=menIds.has(id)?'men/'+id+'.jpg':assets[id];image.alt='';image.loading='lazy';const span=document.createElement('strong');span.textContent=title;b.append(image,span);b.onclick=()=>{if(busy)return;if(!photo){nudgeUpload();return}if(selected===id)return;selected=id;message();update()};const slide=document.createElement('div');slide.className='swiper-slide';slide.append(b);$('styles').append(slide)}
+function renderCatalog(){
+  const slides=document.createDocumentFragment();
+  for(const [id,title] of styles){
+    if(menIds.has(id)!==(visibleGroup==='men'))continue;
+    const b=document.createElement('button');b.type='button';b.className='style';b.dataset.style=id;
+    const image=new Image();image.src=menIds.has(id)?'men/'+id+'.jpg':assets[id];image.alt='';image.loading='lazy';
+    const span=document.createElement('strong');span.textContent=title;b.append(image,span);
+    b.onclick=()=>{if(busy)return;if(!photo){nudgeUpload();return}if(selected===id)return;selected=id;styleByGroup[visibleGroup]=id;message();update()};
+    const slide=document.createElement('div');slide.className='swiper-slide';slide.append(b);slides.append(slide);
+  }
+  $('styles').replaceChildren(slides);
+}
+function chooseCatalog(group){
+  if(busy||visibleGroup===group)return;
+  visibleGroup=group;selected=styleByGroup[group];
+  $('menFilter').setAttribute('aria-pressed',String(group==='men'));
+  $('womenFilter').setAttribute('aria-pressed',String(group==='women'));
+  renderCatalog();
+  if(carousel){carousel.update();carousel.slideTo(0,0);carousel.navigation?.update();}
+  else $('styles').scrollLeft=0;
+  message();update();
+}
+renderCatalog();
 for(const [id,title,hex] of palette){const b=document.createElement('button');b.type='button';b.className='swatch'+(id==='original'?' original':'');b.dataset.color=id;b.style.setProperty('--sw',hex);b.title=title;b.setAttribute('aria-label',title);if(id==='original')b.textContent='↺';b.onclick=()=>chooseColor(id);$('colors').append(b)}
 const catalog=document.querySelector('.catalog');
+let carousel=null;
 if(typeof window.Swiper==='function'){
-  new window.Swiper(catalog,{slidesPerView:2.45,spaceBetween:8,speed:300,watchOverflow:true,a11y:{prevSlideMessage:'Предыдущие причёски',nextSlideMessage:'Следующие причёски'},navigation:{prevEl:$('hairPrev'),nextEl:$('hairNext')},breakpoints:{720:{slidesPerView:3,spaceBetween:9}}});
+  carousel=new window.Swiper(catalog,{slidesPerView:2.45,spaceBetween:8,speed:300,watchOverflow:true,a11y:{prevSlideMessage:'Предыдущие причёски',nextSlideMessage:'Следующие причёски'},navigation:{prevEl:$('hairPrev'),nextEl:$('hairNext')},breakpoints:{720:{slidesPerView:3,spaceBetween:9}}});
 }else{
   catalog.classList.add('catalog-fallback');for(const [id,sign] of [['hairPrev',-1],['hairNext',1]])$(id).onclick=()=> $('styles').scrollBy({left:sign*($('styles').clientWidth*.68),behavior:'smooth'});
 }
+$('menFilter').onclick=()=>chooseCatalog('men');
+$('womenFilter').onclick=()=>chooseCatalog('women');
 const supported=new Set(['image/jpeg','image/png','image/webp']);
 function getPasteFile(data){
   if(!data)return null;
