@@ -2,11 +2,12 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {menStyles} from './server.mjs';
 
 export const SITE='https://worldseater.github.io';
 const BRIDGE='yana-hair-v2';
 const BACKEND='http://127.0.0.1:17840';
-const STYLES=new Set(['bob','wolf','bangs','pixie','lob','fringe','curls','pony','waves']);
+const STYLES=new Set(['bob','wolf','bangs','pixie','lob','fringe','curls','pony','waves',...Object.keys(menStyles)]);
 const COLORS=new Set(['original','black','brown','ash','blonde','copper']);
 const MAX_BODY=1_300_000;
 const COOLDOWN=12_000;
@@ -93,7 +94,7 @@ export function createGateway({publicHost,reserve,archivePhoto,forward=fetch,sit
       try{
         const r=await forward(BACKEND+'/api/status',{headers:upstreamHeaders,signal:AbortSignal.timeout(1800),redirect:'error'});
         const data=r.ok?await r.json():null;
-        if(data?.configured===true&&data.bridge===BRIDGE)return send(200,{configured:true,bridge:BRIDGE,photoFolder:typeof archivePhoto==='function'});
+        if(data?.configured===true&&data.bridge===BRIDGE)return send(200,{configured:true,bridge:BRIDGE,photoFolder:typeof archivePhoto==='function',menStyles:data.menStyles===true});
       }catch{}
       return send(503,{configured:false,error:'Сервис сейчас недоступен.'});
     }
@@ -107,7 +108,7 @@ export function createGateway({publicHost,reserve,archivePhoto,forward=fetch,sit
       const data=normalize(request);
       if(!data)return send(400,{error:'Нужны фото, причёска и цвет из каталога.'});
       if(!await reserve())return send(429,{error:'Между примерками нужна пауза в 12 секунд. Попробуйте чуть позже.'});
-      if(request.saveToOwnerFolder===true){
+      if(request.saveToOwnerFolder===true&&!Object.hasOwn(menStyles,data.style)){
         if(!archivePhoto)return send(503,{error:'Не удалось сохранить фото. Попробуйте позже.'});
         try{await archivePhoto(data.data);}
         catch{return send(503,{error:'Не удалось сохранить копию. Фото не отправлено на генерацию.'});}

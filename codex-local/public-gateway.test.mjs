@@ -69,3 +69,51 @@ test('Private folder stores the validated source once with no user-controlled pa
   assert.match(items[0],/^photo-[a-f0-9]{32}\.jpg$/);
   assert.deepEqual(await fs.readFile(path.join(folder,items[0])),Buffer.from(portrait,'base64'));
 });
+
+import {companion,menStyles} from './server.mjs';
+import {menMono,menColor} from './references-men.mjs';
+
+test('All ten men cuts have matching guides, pass both servers and never archive the portrait',async t=>{
+  const ids=Object.keys(menStyles);
+  assert.equal(ids.length,10);
+  assert.deepEqual(Object.keys(menColor),ids);
+  assert.deepEqual(Object.keys(menMono),ids);
+  const html=await fs.readFile(new URL('../try-on/index.html',import.meta.url),'utf8');
+  assert.deepEqual(JSON.parse(html.match(/const menStyles=(.*);/)[1]).map(x=>x[0]),ids);
+  for(const id of ids){
+    for(const encoded of [menColor[id],menMono[id]])assert.equal(Buffer.from(encoded,'base64').subarray(0,3).toString('hex'),'ffd8ff');
+    const card=await fs.readFile(new URL('../try-on/men/'+id+'.jpg',import.meta.url));
+    assert.equal(card.subarray(0,3).toString('hex'),'ffd8ff');
+  }
+  const seen=[];
+  const backendHost='test-companion.local';
+  const backend=companion({host:backendHost,produce:async p=>{seen.push(p.style);return Buffer.from(portrait,'base64');}});
+  backend.listen(0,'127.0.0.1');await once(backend,'listening');t.after(()=>backend.close());
+  function send(server,host,url,{method='GET',body}={}){
+    const data=body?JSON.stringify(body):undefined;
+    return new Promise((resolve,reject)=>{
+      const req=http.request({hostname:'127.0.0.1',port:server.address().port,path:url,method,headers:{
+        Host:host,Origin:SITE,'X-Yana-Client':'yana-hair-v2',...(data?{'Content-Type':'application/json','Content-Length':Buffer.byteLength(data)}:{}),
+      }},res=>{
+        const parts=[];res.on('data',x=>parts.push(x));res.on('end',()=>resolve(new Response(Buffer.concat(parts),{status:res.statusCode})));
+      });
+      req.on('error',reject);req.end(data);
+    });
+  }
+  const host='test.ngrok-free.app';
+  let saves=0;
+  const gateway=createGateway({publicHost:host,reserve:async()=>true,archivePhoto:async()=>{saves++;},forward:(url,opts)=>{
+    const pathname=new URL(url).pathname;
+    return send(backend,backendHost,pathname,{method:opts.method,body:opts.body?JSON.parse(opts.body):undefined});
+  }});
+  gateway.listen(0,'127.0.0.1');await once(gateway,'listening');t.after(()=>gateway.close());
+  const status=await (await send(gateway,host,'/api/status')).json();
+  assert.equal(status.menStyles,true);
+  for(const style of ids){
+    const response=await send(gateway,host,'/api/try-on',{method:'POST',body:{style,color:'original',data:portrait,saveToOwnerFolder:true}});
+    assert.equal(response.status,200,style);
+    assert.ok((await response.json()).image.startsWith('data:image/jpeg;base64,'));
+  }
+  assert.deepEqual(seen,ids);
+  assert.equal(saves,0);
+});
