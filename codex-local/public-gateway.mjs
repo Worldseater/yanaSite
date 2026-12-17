@@ -9,8 +9,7 @@ const BACKEND='http://127.0.0.1:17840';
 const STYLES=new Set(['bob','wolf','bangs','pixie','lob','fringe','curls','pony','waves']);
 const COLORS=new Set(['original','black','brown','ash','blonde','copper']);
 const MAX_BODY=1_300_000;
-const LIMIT=8;
-const WINDOW=24*60*60*1000;
+const COOLDOWN=12_000;
 
 async function jsonBody(req) {
   let total=0;
@@ -51,10 +50,10 @@ export function localBudget(filename, now=Date.now){
     const raw=await fs.readFile(filename,'utf8').catch(e=>{if(e.code==='ENOENT')return '[]';throw e;});
     const rows=JSON.parse(raw);
     if(!Array.isArray(rows)||rows.some(t=>!Number.isSafeInteger(t)))throw Error('Invalid quota state');
-    const recent=rows.filter(t=>t>millis-WINDOW);
-    if(recent.length>=LIMIT || (recent.length&&millis-recent.at(-1)<12_000))return false;
+    const last=rows.at(-1);
+    if(last!==undefined&&millis-last<COOLDOWN)return false;
     await fs.mkdir(path.dirname(filename),{recursive:true});
-    await fs.writeFile(filename+'.tmp',JSON.stringify([...recent,millis]),{mode:0o600});
+    await fs.writeFile(filename+'.tmp',JSON.stringify([millis]),{mode:0o600});
     await fs.rename(filename+'.tmp',filename);
     return true;
   };
@@ -107,7 +106,7 @@ export function createGateway({publicHost,reserve,archivePhoto,forward=fetch,sit
       const request=await jsonBody(req);
       const data=normalize(request);
       if(!data)return send(400,{error:'Нужны фото, причёска и цвет из каталога.'});
-      if(!await reserve())return send(429,{error:'Лимит примерочной. Попробуйте позже.'});
+      if(!await reserve())return send(429,{error:'Между примерками нужна пауза в 12 секунд. Попробуйте чуть позже.'});
       if(request.saveToOwnerFolder===true){
         if(!archivePhoto)return send(503,{error:'Не удалось сохранить фото. Попробуйте позже.'});
         try{await archivePhoto(data.data);}

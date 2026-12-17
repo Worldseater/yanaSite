@@ -45,15 +45,18 @@ test('Gateway restricts routes, strips extra input, forwards only generation, an
   allowed=false;assert.equal((await send('/api/try-on',{method:'POST',body:expected})).code,429);assert.equal(calls,2);
   online=false;assert.equal((await send('/api/status')).code,503);
 });
-test('Persistent quota is global: cooldown and eight attempts per 24 hours',async t=>{
+test('Persistent cooldown stays global with no daily limit',async t=>{
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'nudaya-gateway-test-'));
   t.after(()=>fs.rm(dir,{recursive:true,force:true}));
   let now=Date.now();const f=path.join(dir,'quota.json'), reserve=localBudget(f,()=>now);
   assert.equal(await reserve(),true);assert.equal(await reserve(),false);
-  for(let i=1;i<8;i++){now+=12001;assert.equal(await reserve(),true);}
+  for(let i=1;i<20;i++){now+=12000;assert.equal(await reserve(),true);}
   const restart=localBudget(f,()=>now);
-  now+=12001;assert.equal(await restart(),false);
-  now+=86400000;assert.equal(await restart(),true);
+  now+=11999;assert.equal(await restart(),false);
+  now+=1;assert.equal(await restart(),true);
+  assert.deepEqual(JSON.parse(await fs.readFile(f,'utf8')),[now]);
+  await fs.writeFile(f,JSON.stringify(Array.from({length:8},(_,i)=>now-(8-i)*12000)));
+  assert.equal(await restart(),true);
 });
 
 test('Private folder stores the validated source once with no user-controlled pathname',async t=>{
