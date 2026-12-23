@@ -220,7 +220,7 @@ async function generate(shadeOnly=false){
   try{
     const response=await fetch(api+'/api/try-on',{
       method:'POST',headers:{'Content-Type':'application/json',...bridgeHeaders},
-      body:JSON.stringify({style,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color,saveToOwnerFolder:Boolean(remoteApi&&!shadeOnly&&!menIds.has(style))}),
+      body:JSON.stringify({style,data:photo.split(',')[1],width:photoWidth,height:photoHeight,color}),
       redirect:'error',signal:AbortSignal.timeout(190000)
     });
     const body=await response.json().catch(()=>({error:offlineMessage}));
@@ -249,7 +249,7 @@ async function probeCodex(){
   let ready=false, men=false;
   try{
     const r=await fetch(api+'/api/status',{headers:bridgeHeaders,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(remoteApi?4500:2400)});
-    if(r.ok){const s=await r.json();ready=s.configured===true&&s.bridge===bridge&&(!remoteApi||s.photoFolder===true);men=ready&&s.menStyles===true;}
+    if(r.ok){const s=await r.json();ready=s.configured===true&&s.bridge===bridge;men=ready&&s.menStyles===true;}
   }catch{}
   finally{probing=false;if(connected!==ready||menReady!==men){connected=ready;menReady=men;update();}}
 }
